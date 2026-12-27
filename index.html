@@ -442,5 +442,43 @@ if(typeof process!=='undefined'){ // самопроверка в Node
 document.getElementById('photo').onclick=()=>document.getElementById('pv').hidden=false;
 document.getElementById('pvback').onclick=()=>document.getElementById('pv').hidden=true;
 </script>
+<div id="lx" hidden style="position:fixed;inset:0;z-index:100;background:#101a30f2;color:#fff;text-align:center;padding:25vh 16px 0;font-size:26px">
+<p id="lxt"></p>
+<div id="lxq"><button id="lxy" style="width:140px">Да</button> <button id="lxn" style="width:140px;position:relative;transition:left .1s,top .1s">Нет</button></div>
+<progress id="lxp" max="100" value="0" hidden style="width:min(500px,90vw);height:28px"></progress>
+<div><button id="lxc" hidden style="width:200px">Закрыть</button></div>
+</div>
+<style>@media print{#lx{display:none!important}}</style>
+<script>
+(()=>{
+const q=i=>document.getElementById(i);
+// сколько раз в тексте есть «лох» (ЛОООХ тоже считается)
+const count=()=>(q('t').value.match(/л+о+х/gi)||[]).length;
+let was=count(),timer;
+const no=q('lxn');
+const run=e=>{e.preventDefault();no.style.position='fixed';no.style.left=Math.random()*(innerWidth-150)+'px';no.style.top=Math.random()*(innerHeight-60)+'px'};
+no.onpointerenter=no.onpointerdown=no.onclick=no.onfocus=run;
+q('t').addEventListener('input',()=>{
+  const now=count();
+  if(now>was){
+    q('t').blur();
+    q('lx').hidden=false;q('lxq').hidden=false;q('lxp').hidden=true;q('lxc').hidden=true;
+    q('lxt').textContent='Признай: ты лох?';no.style.position='relative';no.style.left=no.style.top='0';
+  }
+  was=now;
+});
+q('lxy').onclick=()=>{
+  q('lxq').hidden=true;q('lxp').hidden=false;q('lxp').value=0;
+  clearInterval(timer);
+  let n=0;
+  timer=setInterval(()=>{
+    q('lxp').value=++n;
+    q('lxt').textContent='Проверяю IllAunt7114 на лоха и нищего чалавека… '+n+'%';
+    if(n>=100){clearInterval(timer);q('lxt').textContent='Проверка завершена: подтверждено ✅';q('lxc').hidden=false}
+  },60);
+};
+q('lxc').onclick=()=>q('lx').hidden=true;
+})();
+</script>
 </body>
 </html>
