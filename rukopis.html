@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IllAunt7114 лох :D</title>
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat&family=Comforter&family=Marck+Script&family=Neucha&family=Pangolin&family=Shantell+Sans&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#5d6b7a;font:15px system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:flex-start}
+aside{width:320px;padding:16px;background:#fff;color:#1b2430;min-height:100vh}
+h1{margin:0 0 8px;font:34px 'Marck Script',cursive;color:#1f3a93}
+label{display:block;margin-top:10px}
+textarea,select,input,button{width:100%;font:inherit}
+textarea{height:200px}
+input[type=color]{height:32px}
+button{margin-top:16px;padding:12px;background:#1f3a93;color:#fff;border:0;border-radius:6px;cursor:pointer}
+main{flex:1;min-width:300px;padding:16px;overflow:auto}
+.page{width:210mm;height:296mm;margin:0 auto 16px;background-color:#fff;position:relative;overflow:hidden}
+.text{position:absolute;top:15mm;left:22mm;right:10mm}
+.line{white-space:pre;height:var(--lh);line-height:var(--lh)}
+.line span{display:inline-block;white-space:pre}
+.grid{background-image:linear-gradient(#b9cfe8 1px,transparent 1px),linear-gradient(90deg,#b9cfe8 1px,transparent 1px);background-size:5mm 5mm}
+.ruled{background-image:linear-gradient(#b9cfe8 1px,transparent 1px);background-size:100% 10mm}
+.margin::after{content:"";position:absolute;top:0;bottom:0;left:20mm;border-left:1px solid #e06666}
+@page{size:A4;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{display:block;background:none}
+ aside{display:none}
+ main{padding:0;overflow:visible}
+ .page{margin:0;zoom:1!important;break-after:page}
+ .page:last-child{break-after:auto}
+}
+
+body{background:#2b3a55}
+aside{width:340px;padding:20px 20px 20px 34px;background:linear-gradient(90deg,transparent 22px,#e06666 22px,#e06666 23px,transparent 23px),#fbfcff}
+h1{font-size:46px;margin:0;line-height:1}
+.by{display:inline-block;font:22px 'Caveat',cursive;color:#c0392b;transform:rotate(-4deg);margin:0 0 6px 90px}
+label{font-weight:600;font-size:13px;margin-top:12px}
+textarea,select{border:1.5px solid #c5d3ea;border-radius:8px;padding:8px;background:#fff;color:#1b2430}
+input[type=range]{accent-color:#1f3a93}
+button{font-weight:600;border-radius:8px}
+button.alt{background:#e8eefb;color:#1f3a93;margin-top:8px;padding:9px}
+:focus-visible{outline:3px solid #f0a500}
+.page{box-shadow:0 8px 24px #0005}
+.g{display:inline-block;position:relative;height:0}
+.g svg{position:absolute;left:0;overflow:visible}
+dialog{border:0;border-radius:14px;padding:18px;width:min(440px,96vw);color:#1b2430;background:#fbfcff}
+dialog::backdrop{background:#0008}
+#pad{width:100%;aspect-ratio:1;border:2px solid #c5d3ea;border-radius:10px;touch-action:none;background:#fff;cursor:crosshair}
+.row{display:flex;gap:8px}.row button{margin-top:8px;padding:9px}
+#chars{display:flex;flex-wrap:wrap;gap:3px;max-height:120px;overflow:auto;margin-top:10px}
+#chars button{width:30px;margin:0;padding:4px 0;background:#e8eefb;color:#1b2430}
+#chars button.done{background:#bfe6c4}
+#chars button.on{outline:3px solid #1f3a93}
+@media(max-width:700px){aside{width:100%;min-height:0}}
+@media print{.page{box-shadow:none}}
+</style>
+</head>
+<body>
+<aside>
+<h1>IllAunt7114 лох</h1>
+<div class="by">by weekzyy</div>
+<label>Твой текст<textarea id="t">IllAunt7114 соси :DDD.</textarea></label>
+<label>Шрифт<select id="font">
+<option value="my">Мой почерк</option><option selected>Caveat</option><option>Bad Script</option><option>Marck Script</option><option>Neucha</option><option>Pangolin</option><option>Shantell Sans</option><option>Comforter</option>
+</select></label>
+<button class="alt" id="open">✏️ Нарисовать свой почерк</button>
+<label>Свой шрифт (.ttf, .otf)<input type="file" id="file" accept=".ttf,.otf,.woff,.woff2"></label>
+<label>Размер<input type="range" id="size" min="14" max="36" value="23"></label>
+<label>Выше или ниже на строке<input type="range" id="shift" min="-15" max="15" value="0"></label>
+<label>Неровность<input type="range" id="mess" min="0" max="10" value="4"></label>
+<label>Цвет ручки<input type="color" id="color" value="#1f3a93"></label>
+<label>Бумага<select id="paper"><option value="grid">В клетку</option><option value="ruled">В линейку</option><option value="">Чистый лист</option></select></label>
+<button id="print">Распечатать или сохранить в PDF</button>
+<p>В окне печати: поля «Нет», масштаб 100%, включи «Фон».</p>
+</aside>
+<dialog id="dlg">
+<b id="title"></b><br><small>Пиши по линиям: строчные между пунктиром и красной линией.</small>
+<canvas id="pad" width="200" height="200"></canvas>
+<div class="row"><button class="alt" id="undo">Отменить штрих</button><button class="alt" id="clear">Стереть</button><button id="next">Дальше</button></div>
+<div id="chars"></div>
+<div class="row"><button class="alt" id="save">Скачать почерк</button><button class="alt" id="load">Загрузить почерк</button></div>
+<input type="file" id="json" accept=".json" hidden>
+<button id="done">Готово</button>
+</dialog>
+<main id="out"></main>
+<script>
+const $=id=>document.getElementById(id);
+const ctx=document.createElement('canvas').getContext('2d');
+let custom='',run=0;
+// псевдослучайность: почерк не прыгает при каждом изменении
+let seed=1;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
+
+
+// свой почерк: буква = список штрихов, хранится в браузере
+const ABC=[...'абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789.,!?-:;()"«»+='];
+let my={};
+try{my=JSON.parse(localStorage.getItem('rukopis'))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem('rukopis',JSON.stringify(my))}catch(e){$('title').textContent='Браузер не сохраняет, скачай почерк в файл'}};
+function box(ch){
+  const xs=my[ch].flat().map(p=>p[0]);
+  const min=Math.min(...xs);
+  return{min:min-4,w:Math.max(...xs)-min+12};
+}
+const wide=(text,size,mine)=>[...text].reduce((a,c)=>a+(mine&&my[c]?box(c).w*size*.007:ctx.measureText(c).width),0);
+const path=st=>st.map(l=>'M'+l[0]+' '+l.map(p=>'L'+p).join(' ')).join(' ');
+function fill(el,text,size,mine){
+  for(const c of text){
+    if(!mine||!my[c]){el.append(c);continue}
+    const {min,w}=box(c),k=size*.007;
+    const g=document.createElement('span');g.className='g';g.style.width=w*k+'px';
+    g.innerHTML=`<svg width="${w*k}" height="${200*k}" style="top:${-140*k}px" viewBox="${min} 0 ${w} 200"><path d="${path(my[c])}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    el.append(g);
+  }
+}
+let cur=0,stroke=null;
+const pad=$('pad'),p2=pad.getContext('2d');
+function paint(){
+  p2.clearRect(0,0,200,200);p2.lineWidth=1;
+  for(const [y,col,dash] of [[40,'#c5d3ea',[]],[80,'#8aa5d6',[5,4]],[140,'#e06666',[]]]){
+    p2.strokeStyle=col;p2.setLineDash(dash);p2.beginPath();p2.moveTo(0,y);p2.lineTo(200,y);p2.stroke();
+  }
+  p2.setLineDash([]);p2.strokeStyle=$('color').value;p2.lineWidth=7;p2.lineCap=p2.lineJoin='round';
+  if(my[ABC[cur]])p2.stroke(new Path2D(path(my[ABC[cur]])));
+}
+function pick(i){
+  cur=(i+ABC.length)%ABC.length;
+  $('title').textContent=`Нарисуй: ${ABC[cur]}  (готово ${ABC.filter(c=>my[c]).length} из ${ABC.length})`;
+  [...$('chars').children].forEach((b,j)=>b.className=(my[ABC[j]]?'done':'')+(j===cur?' on':''));
+  paint();
+}
+ABC.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>pick(i);$('chars').append(b)});
+const pos=e=>{const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left-2)/(r.width-4)*200),Math.round((e.clientY-r.top-2)/(r.height-4)*200)]};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);stroke=[pos(e)];(my[ABC[cur]]||=[]).push(stroke);paint()};
+pad.onpointermove=e=>{if(stroke){stroke.push(pos(e));paint()}};
+pad.onpointerup=pad.onpointercancel=()=>{stroke=null;keep();pick(cur)};
+$('undo').onclick=()=>{const c=ABC[cur];if(my[c]){my[c].pop();if(!my[c].length)delete my[c];keep();pick(cur)}};
+$('clear').onclick=()=>{delete my[ABC[cur]];keep();pick(cur)};
+$('next').onclick=()=>pick(cur+1);
+$('open').onclick=()=>{$('dlg').showModal();pick(cur)};
+$('done').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{if(Object.keys(my).length){$('font').value='my';custom=''}draw()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(my)]));a.download='moy_pocherk.json';a.click()};
+$('load').onclick=()=>$('json').click();
+$('json').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text()),ok={};
+    for(const c of ABC)if(d[c])ok[c]=d[c].map(l=>l.map(p=>[+p[0]||0,+p[1]||0]));
+    my=ok;keep();pick(cur);
+  }catch(err){$('title').textContent='Это не файл почерка'}
+  e.target.value='';
+};
+
+async function draw(){
+  const id=++run;
+  const mine=!custom&&$('font').value==='my', font=custom||(mine?'Caveat':$('font').value), size=+$('size').value, mess=+$('mess').value;
+  const css=`${size}px "${font}"`;
+  try{await document.fonts.load(css,$('t').value||'а')}catch(e){}
+  if(id!==run)return;
+  ctx.font=css;
+  const mm=96/25.4, width=178*mm-mess*3, lh=10*mm;
+  const perPage=Math.floor(265*mm/lh);
+  const lines=[];
+  for(const par of $('t').value.split('\n')){
+    let line='';
+    for(let word of par.split(' ')){
+      const test=line?line+' '+word:word;
+      if(wide(test,size,mine)<=width){line=test;continue}
+      if(line)lines.push(line);
+      while(wide(word,size,mine)>width){
+        let n=word.length-1;
+        while(n>1&&wide(word.slice(0,n),size,mine)>width)n--;
+        lines.push(word.slice(0,n));word=word.slice(n);
+      }
+      line=word;
+    }
+    lines.push(line);
+  }
+  seed=7;
+  const out=$('out');out.innerHTML='';
+  let box;
+  lines.forEach((l,i)=>{
+    if(i%perPage===0){
+      const p=document.createElement('div'), paper=$('paper').value;
+      p.className='page '+paper+(paper?' margin':'');
+      p.style.zoom=Math.min(1,(out.clientWidth-32)/(210*mm));
+      box=document.createElement('div');box.className='text';
+      // сажаем низ букв на линию бумаги
+      box.style.cssText=`top:${1.5*lh-size*.3+Number($("shift").value)}px;font:${css};color:${$('color').value};--lh:${lh}px`;
+      p.append(box);out.append(p);
+    }
+    const row=document.createElement('div');row.className='line';
+    row.style.marginLeft=Math.abs(rnd())*mess+'px';
+    l.split(' ').forEach((w,j,a)=>{
+      const s=document.createElement('span');
+      fill(s,w+(j<a.length-1?' ':''),size,mine);
+      s.style.transform=`translateY(${rnd()*mess*.3}px) rotate(${rnd()*mess*.25}deg)`;
+      row.append(s);
+    });
+    box.append(row);
+  });
+}
+['t','size','shift','mess','color','paper'].forEach(i=>$(i).oninput=draw);
+$('font').onchange=()=>{custom='';$('file').value='';draw()};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const name='user'+Date.now();
+    const face=new FontFace(name,await f.arrayBuffer());
+    await face.load();document.fonts.add(face);custom=name;draw();
+  }catch(err){alert('Не получилось открыть этот шрифт. Выбери другой файл .ttf или .otf')}
+};
+$('print').onclick=()=>print();
+onresize=draw;
+if(Object.keys(my).length)$('font').value='my';
+draw();
+</script>
+</body>
+</html>
