@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IllAunt7114 лох :D</title>
+<title>Рукопись: текст от руки</title>
 <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat&family=Comforter&family=Marck+Script&family=Neucha&family=Pangolin&family=Shantell+Sans&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -56,13 +56,15 @@ dialog::backdrop{background:#0008}
 #chars button.on{outline:3px solid #1f3a93}
 @media(max-width:700px){aside{width:100%;min-height:0}}
 @media print{.page{box-shadow:none}}
+.page.margin.odd::after{left:auto;right:20mm}
+.page.odd .text{left:10mm;right:22mm}
 </style>
 </head>
 <body>
 <aside>
-<h1>IllAunt7114 лох</h1>
+<h1>Иля ЛОООХ)</h1>
 <div class="by">by weekzyy</div>
-<label>Твой текст<textarea id="t">IllAunt7114 соси :DDD.</textarea></label>
+<label>Твой текст<textarea id="t">ТЫЫЫ ЛОООХ.</textarea></label>
 <label>Шрифт<select id="font">
 <option value="my">Мой почерк</option><option selected>Caveat</option><option>Bad Script</option><option>Marck Script</option><option>Neucha</option><option>Pangolin</option><option>Shantell Sans</option><option>Comforter</option>
 </select></label>
@@ -186,6 +188,8 @@ async function draw(){
     if(i%perPage===0){
       const p=document.createElement('div'), paper=$('paper').value;
       p.className='page '+paper+(paper?' margin':'');
+      // как в тетради: 1-я страница с полями справа, 2-я слева
+      if((i/perPage)%2===0)p.classList.add('odd');
       p.style.zoom=Math.min(1,(out.clientWidth-32)/(210*mm));
       box=document.createElement('div');box.className='text';
       // сажаем низ букв на линию бумаги
@@ -217,6 +221,142 @@ $('print').onclick=()=>print();
 onresize=draw;
 if(Object.keys(my).length)$('font').value='my';
 draw();
+</script>
+<style>
+#dk{width:min(720px,98vw);min-height:560px;background:#1d6b45;color:#fff;text-align:center}
+#dk button{width:auto;margin:6px 4px;padding:9px 14px}
+#dk input{width:150px;padding:9px;border-radius:8px;border:0;text-transform:uppercase}
+#dk .c{display:inline-block;width:58px;height:84px;margin:3px;padding:0;border-radius:7px;background:#fff;color:#1b2430;font:700 20px/84px system-ui;border:0;vertical-align:top}
+#dk .c.red{color:#c62828}
+#dk .pair{display:inline-block;margin:0 6px;height:120px;vertical-align:top}
+#dk .pair .c{display:block}#dk .pair .c+.c{margin-top:-54px;margin-left:14px;box-shadow:-2px -2px 6px #0006}
+#dktable{min-height:140px;margin:10px 0}
+@media print{#dk{display:none!important}}
+</style>
+<dialog id="dk">
+<button id="dkx">Закрыть</button>
+<div id="dklobby"><h2>Дурак онлайн</h2>
+<button id="dkhost">Создать комнату</button><p>или</p>
+<input id="dkcode" placeholder="Код комнаты" maxlength="5"><button id="dkjoin">Войти</button></div>
+<p id="dkmsg"></p>
+<div id="dkgame" hidden><div id="dkinfo"></div><div id="dktable"></div><div id="dkbtns"></div><div id="dkhand"></div></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+(()=>{
+let peer,conn,G,V,host=false;
+const q=id=>document.getElementById(id),say=t=>q('dkmsg').textContent=t;
+const name=c=>({11:'В',12:'Д',13:'К',14:'Т'}[c.r]||c.r)+'♠♥♦♣'[c.s];
+
+function deal(){
+  const deck=[];for(let s=0;s<4;s++)for(let r=6;r<=14;r++)deck.push({r,s});
+  for(let i=35;i;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+  const hands=[deck.splice(0,6),deck.splice(0,6)],trump=deck[0];
+  const low=h=>Math.min(99,...h.filter(c=>c.s===trump.s).map(c=>c.r));
+  G={deck,hands,trump,table:[],att:low(hands[1])<low(hands[0])?1:0,taking:false,limit:6,over:''};
+}
+const beats=(d,a)=>d.s===a.s?d.r>a.r:d.s===G.trump.s;
+function canPlay(p,c){
+  if(G.over)return false;
+  const open=G.table.find(x=>!x[1]);
+  if(p!==G.att)return !G.taking&&!!open&&beats(c,open[0]);
+  if(!G.table.length)return true;
+  return (!open||G.taking)&&G.table.length<G.limit&&G.table.flat().some(x=>x&&x.r===c.r);
+}
+function endRound(){
+  const def=1-G.att;
+  if(G.taking)G.hands[def].push(...G.table.flat().filter(Boolean));
+  for(const p of [G.att,def])while(G.hands[p].length<6&&G.deck.length)G.hands[p].push(G.deck.pop());
+  if(!G.taking)G.att=def;
+  G.table=[];G.taking=false;
+}
+function act(p,a){
+  if(a.t==='again'){if(G.over)deal()}
+  else if(G.over)return;
+  else if(a.t==='card'){
+    const c=G.hands[p][a.i];
+    if(!c||!canPlay(p,c))return;
+    G.hands[p].splice(a.i,1);
+    if(p===G.att){if(!G.table.length)G.limit=Math.min(6,G.hands[1-p].length);G.table.push([c])}
+    else G.table.find(x=>!x[1]).push(c);
+  }
+  else if(a.t==='take'&&p!==G.att&&G.table.some(x=>!x[1]))G.taking=true;
+  else if(a.t==='done'&&p===G.att&&G.table.length&&(G.taking||G.table.every(x=>x[1])))endRound();
+  // конец игры: колода пуста и у кого-то кончились карты
+  const [x,y]=G.hands.map(h=>h.length);
+  if(a.t!=='again'&&!G.deck.length&&(!x||!y)){
+    const open=G.table.some(t=>!t[1]);
+    const def=1-G.att;
+    if(!G.table.length||(!G.hands[def].length&&!open)){
+      G.over=!x&&!y?'draw':x?0:1;
+    }else if(!G.hands[G.att].length&&!open&&!G.taking)endRound(),G.over=G.hands[0].length?0:G.hands[1].length?1:'draw';
+  }
+}
+function view(p){
+  return{hand:G.hands[p],can:G.hands[p].map(c=>canPlay(p,c)),opp:G.hands[1-p].length,deck:G.deck.length,trump:G.trump,table:G.table,attack:p===G.att,taking:G.taking,result:G.over===''?'':G.over==='draw'?'Ничья':G.over===p?'Ты дурак 🃏':'Ты победил!'};
+}
+function update(){V=view(0);show();if(conn&&conn.open)conn.send(view(1))}
+const send=a=>{if(host){act(0,a);update()}else conn.send(a)};
+function card(c,tag='div'){
+  const e=document.createElement(tag);e.className='c'+(c.s===1||c.s===2?' red':'');e.textContent=name(c);return e;
+}
+function btn(text,a){const b=document.createElement('button');b.textContent=text;b.onclick=()=>send(a);q('dkbtns').append(b)}
+function show(){
+  q('dklobby').hidden=true;q('dkgame').hidden=false;
+  q('dkinfo').textContent=`У соперника: ${V.opp} | В колоде: ${V.deck} | Козырь: ${name(V.trump)}`;
+  say(V.result||(V.attack?(V.taking?'Соперник берёт, можно подкинуть':'Ты ходишь'):(V.taking?'Ты берёшь':'Ты отбиваешься')));
+  q('dktable').replaceChildren(...V.table.map(p=>{const d=document.createElement('div');d.className='pair';d.append(...p.filter(Boolean).map(c=>card(c)));return d}));
+  q('dkbtns').replaceChildren();
+  const open=V.table.some(p=>!p[1]);
+  if(V.result)btn('Ещё раз',{t:'again'});
+  else if(!V.attack){if(open&&!V.taking)btn('Беру',{t:'take'})}
+  else if(V.table.length&&(V.taking||!open))btn(V.taking?'Пусть забирает':'Бито',{t:'done'});
+  q('dkhand').replaceChildren(...V.hand.map((c,i)=>{const b=card(c,'button');b.style.opacity=V.can[i]?1:.55;b.onclick=()=>send({t:'card',i});return b}));
+}
+function reset(){
+  if(peer)peer.destroy();peer=conn=null;
+  q('dklobby').hidden=false;q('dkgame').hidden=true;
+}
+function wire(c){
+  conn=c;
+  c.on('open',()=>{if(host){deal();update()}else say('Подключено, ждём карты…')});
+  c.on('data',d=>{if(host){act(1,d);update()}else{V=d;show()}});
+  c.on('close',()=>{reset();say('Соперник отключился')});
+}
+function start(isHost){
+  if(!window.Peer)return say('Нет связи с интернетом, перезапусти страницу');
+  const code=isHost?Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X'):q('dkcode').value.trim().toUpperCase();
+  if(code.length!==5)return say('Введи код из 5 символов');
+  reset();host=isHost;say('Подключаемся…');
+  peer=isHost?new Peer('wkz-durak-'+code):new Peer();
+  peer.on('open',()=>{if(isHost)say('Код комнаты: '+code+'. Отправь его другу и жди');else wire(peer.connect('wkz-durak-'+code,{reliable:true}))});
+  peer.on('connection',c=>{if(conn||!host)c.close();else wire(c)});
+  peer.on('error',e=>{reset();say(e.type==='peer-unavailable'?'Комната не найдена':'Ошибка связи, попробуй ещё раз')});
+}
+q('dkhost').onclick=()=>start(true);
+q('dkjoin').onclick=()=>start(false);
+q('dkx').onclick=()=>q('dk').close();
+q('dk').onclose=()=>{reset();say('')};
+const b=document.createElement('button');b.className='alt';b.textContent='🃏 Дурак онлайн';b.onclick=()=>q('dk').showModal();
+document.querySelector('aside').append(b);
+
+if(typeof process!=='undefined'){ // самопроверка в Node
+  let ok=0;
+  for(let g=0;g<3000;g++){
+    deal();
+    for(let n=0;n<2000&&G.over==='';n++){
+      const moves=[];
+      for(const p of [0,1]){G.hands[p].forEach((c,i)=>canPlay(p,c)&&moves.push([p,{t:'card',i}]))}
+      if(G.table.some(x=>!x[1])&&!G.taking)moves.push([1-G.att,{t:'take'}]);
+      if(G.table.length&&(G.taking||G.table.every(x=>x[1])))moves.push([G.att,{t:'done'}]);
+      if(!moves.length)break;
+      act(...moves[Math.random()*moves.length|0]);
+    }
+    if(G.over!=='')ok++;
+  }
+  console.log('доиграно',ok,'из 3000');
+}
+})();
 </script>
 </body>
 </html>
