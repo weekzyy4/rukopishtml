@@ -89,6 +89,7 @@ dialog::backdrop{background:#0008}
 <label>Неровность<input type="range" id="mess" min="0" max="10" value="4"></label>
 <label>Цвет ручки<input type="color" id="color" value="#1f3a93"></label>
 <label>Бумага<select id="paper"><option value="grid">В клетку</option><option value="ruled">В линейку</option><option value="">Чистый лист</option></select></label>
+<button class="alt" id="photo">добавить фото</button><!-- надпись на кнопке меняй здесь -->
 <button id="print">Распечатать или сохранить в PDF</button>
 <p>В окне печати: поля «Нет», масштаб 100%, включи «Фон».</p>
 </aside>
@@ -420,6 +421,15 @@ if(typeof process!=='undefined'){ // самопроверка в Node
   console.log('доиграно',ok,'из 3000');
 }
 })();
+</script>
+<div id="pv" hidden style="position:fixed;inset:0;z-index:99;background:#000">
+<img src="sisi.png" alt="Файл sisi.png не найден: положи его рядом с index.html" style="width:100%;height:100%;object-fit:contain;color:#fff;text-align:center">
+<button id="pvback" style="position:absolute;top:12px;left:12px;width:auto;margin:0">← Вернуться назад</button>
+</div>
+<style>@media print{#pv{display:none!important}}</style>
+<script>
+document.getElementById('photo').onclick=()=>document.getElementById('pv').hidden=false;
+document.getElementById('pvback').onclick=()=>document.getElementById('pv').hidden=true;
 </script>
 </body>
 </html>
