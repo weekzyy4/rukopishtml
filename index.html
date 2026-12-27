@@ -241,7 +241,7 @@ draw();
 <p id="dkmsg"></p>
 <div id="dkgame" hidden><div id="dkinfo"></div><div id="dktable"></div><div id="dkbtns"></div><div id="dkhand"></div></div>
 </dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (()=>{
 let peer,conn,G,V,host=false;
@@ -319,6 +319,7 @@ function reset(){
 }
 function wire(c){
   conn=c;
+  setTimeout(()=>{if(conn===c&&!c.open){reset();say('Не удалось соединиться напрямую. Выключите VPN или попробуйте другую сеть (например, раздачу с телефона)')}},20000);
   c.on('open',()=>{if(host){deal();update()}else say('Подключено, ждём карты…')});
   c.on('data',d=>{if(host){act(1,d);update()}else{V=d;show()}});
   c.on('close',()=>{reset();say('Соперник отключился')});
@@ -331,7 +332,7 @@ function start(isHost){
   peer=isHost?new Peer('wkz-durak-'+code):new Peer();
   peer.on('open',()=>{if(isHost)say('Код комнаты: '+code+'. Отправь его другу и жди');else wire(peer.connect('wkz-durak-'+code,{reliable:true}))});
   peer.on('connection',c=>{if(conn||!host)c.close();else wire(c)});
-  peer.on('error',e=>{reset();say(e.type==='peer-unavailable'?'Комната не найдена':'Ошибка связи, попробуй ещё раз')});
+  peer.on('error',e=>{reset();say(e.type==='peer-unavailable'?'Комната не найдена':'Ошибка связи: '+e.type)});
 }
 q('dkhost').onclick=()=>start(true);
 q('dkjoin').onclick=()=>start(false);
